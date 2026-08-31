@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import pdf from "pdf-parse";
-import mammoth from "mammoth";
+import pdfParse from "pdf-parse";
+import * as mammoth from "mammoth";
 
 export const runtime = "nodejs";
 
@@ -225,7 +225,7 @@ function looksLikeDate(text: string) {
 
   return (
     /\b(19|20)\d{2}\b/.test(value) ||
-    /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\b/i.test(
+    /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\b/i.test(
       value
     ) ||
     value.includes("present") ||
@@ -504,7 +504,6 @@ function extractSimpleItems(
 
 function parseResume(text: string) {
   const lines = cleanLines(text);
-
   const fullName = extractFullName(lines);
 
   const nameIndex = lines.findIndex(
@@ -512,7 +511,6 @@ function parseResume(text: string) {
   );
 
   const headline = extractHeadline(lines, fullName);
-
   let about = extractSummary(lines);
 
   if (!about && nameIndex !== -1) {
@@ -581,18 +579,13 @@ function parseResume(text: string) {
   }));
 
   const volunteering: Volunteering[] = [];
-
   const volunteeringSection = findSection(lines, [
     "volunteering",
     "volunteer experience",
     "volunteer work",
   ]);
 
-  for (
-    let index = 0;
-    index < volunteeringSection.length;
-    index += 4
-  ) {
+  for (let index = 0; index < volunteeringSection.length; index += 4) {
     const role = volunteeringSection[index] || "";
 
     if (role) {
@@ -607,7 +600,6 @@ function parseResume(text: string) {
   }
 
   const leadership: Leadership[] = [];
-
   const leadershipSection = findSection(lines, [
     "leadership",
     "leadership experience",
@@ -616,11 +608,7 @@ function parseResume(text: string) {
     "organisations",
   ]);
 
-  for (
-    let index = 0;
-    index < leadershipSection.length;
-    index += 3
-  ) {
+  for (let index = 0; index < leadershipSection.length; index += 3) {
     const role = leadershipSection[index] || "";
 
     if (role) {
@@ -730,7 +718,7 @@ export async function POST(request: Request) {
     let extractedText = "";
 
     if (isPdf) {
-      const result = await pdf(buffer);
+      const result = await pdfParse(buffer);
       extractedText = result.text || "";
     }
 
@@ -763,9 +751,14 @@ export async function POST(request: Request) {
 
     const resumeData = parseResume(extractedText);
 
-    console.log("Resume extraction successful");
+    console.log("========== RESUME EXTRACTION ==========");
     console.log("File:", file.name);
     console.log("Name:", resumeData.fullName);
+    console.log("Skills:", resumeData.skills.length);
+    console.log("Experience:", resumeData.experiences.length);
+    console.log("Projects:", resumeData.projects.length);
+    console.log("Education:", resumeData.education.length);
+    console.log("=======================================");
 
     return NextResponse.json({
       success: true,
@@ -779,7 +772,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Something went wrong while reading your resume. Please check the development server terminal.",
+          "Something went wrong while reading your resume. Please check the server terminal.",
       },
       {
         status: 500,

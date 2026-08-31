@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-
 import { useResumeStore } from "@/store/resume-store";
-
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,6 +25,7 @@ export default function IntelligencePage() {
       <main className="flex min-h-screen items-center justify-center bg-[#09090b] text-white">
         <div className="text-center">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-violet-400/20 border-t-violet-400" />
+
           <p className="mt-4 text-sm text-slate-500">
             Loading your intelligence...
           </p>
@@ -69,9 +68,7 @@ export default function IntelligencePage() {
 
             <h1 className="editorial-font mt-5 text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
               Nothing to understand
-              <span className="block text-slate-500">
-                just yet.
-              </span>
+              <span className="block text-slate-500">just yet.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-lg text-sm leading-7 text-slate-400">
@@ -303,7 +300,6 @@ export default function IntelligencePage() {
 
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
         {/* HERO */}
-
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -330,7 +326,6 @@ export default function IntelligencePage() {
         </motion.section>
 
         {/* SCORE + INSIGHT */}
-
         <motion.section
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -340,7 +335,6 @@ export default function IntelligencePage() {
           <div className="rounded-[2rem] border border-violet-400/20 bg-[#111116] p-8">
             <div className="flex items-center gap-3 text-violet-300">
               <BarChart3 size={20} />
-
               <span className="text-xs tracking-[0.15em]">
                 PROFILE READINESS
               </span>
@@ -370,7 +364,6 @@ export default function IntelligencePage() {
           <div className="rounded-[2rem] border border-white/10 bg-[#111116] p-8 lg:col-span-2">
             <div className="flex items-center gap-3 text-violet-300">
               <Lightbulb size={20} />
-
               <span className="text-xs tracking-[0.15em]">
                 IDORA INSIGHT
               </span>
@@ -390,7 +383,6 @@ export default function IntelligencePage() {
         </motion.section>
 
         {/* STRENGTHS + OPPORTUNITIES */}
-
         <section className="mt-8 grid gap-8 lg:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 25 }}
@@ -399,10 +391,7 @@ export default function IntelligencePage() {
             className="rounded-[2rem] border border-white/10 bg-[#111116] p-8"
           >
             <div className="flex items-center gap-3">
-              <CheckCircle2
-                className="text-emerald-400"
-                size={21}
-              />
+              <CheckCircle2 className="text-emerald-400" size={21} />
 
               <h2 className="editorial-font text-2xl font-medium">
                 What is already strong
@@ -435,10 +424,7 @@ export default function IntelligencePage() {
             className="rounded-[2rem] border border-white/10 bg-[#111116] p-8"
           >
             <div className="flex items-center gap-3">
-              <CircleAlert
-                className="text-amber-400"
-                size={21}
-              />
+              <CircleAlert className="text-amber-400" size={21} />
 
               <h2 className="editorial-font text-2xl font-medium">
                 Opportunities to improve
@@ -466,7 +452,6 @@ export default function IntelligencePage() {
         </section>
 
         {/* NEXT BEST STEPS */}
-
         <motion.section
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -500,7 +485,6 @@ export default function IntelligencePage() {
         </motion.section>
 
         {/* FINAL ACTION */}
-
         <motion.section
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -518,7 +502,10 @@ export default function IntelligencePage() {
               </div>
 
               <h2 className="editorial-font mt-5 max-w-2xl text-3xl font-medium tracking-[-0.05em] sm:text-4xl">
-                {isReady ? "Your identity is ready." : "Refine your identity"}
+                {isReady
+                  ? "Your identity is ready."
+                  : "Refine your identity"}
+
                 <span className="block text-slate-400">
                   {isReady
                     ? "Take your presence into the world."

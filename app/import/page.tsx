@@ -1,10 +1,13 @@
 "use client";
 
-import { parseResume } from "@/lib/parse-resume";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useResumeStore } from "@/store/resume-store";
+
+import {
+  useResumeStore,
+  type ResumeData,
+} from "@/store/resume-store";
 
 import {
   ArrowLeft,
@@ -35,36 +38,35 @@ export default function ImportPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+
   const [processingState, setProcessingState] =
     useState<ProcessingState>("idle");
+
   const [errorMessage, setErrorMessage] = useState("");
 
   const resumeData = useResumeStore((state) => state.resumeData);
-  const setResumeData = useResumeStore((state) => state.setResumeData);
+
+  const setResumeData = useResumeStore(
+    (state) => state.setResumeData
+  );
 
   const handleFile = (selectedFile: File | undefined) => {
     if (!selectedFile) return;
-
-    const allowedTypes = [
-      "application/pdf",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ];
 
     const isValidExtension =
       selectedFile.name.toLowerCase().endsWith(".pdf") ||
       selectedFile.name.toLowerCase().endsWith(".docx");
 
-    if (
-      !allowedTypes.includes(selectedFile.type) &&
-      !isValidExtension
-    ) {
+    if (!isValidExtension) {
       setErrorMessage("Please upload a PDF or DOCX file.");
       setProcessingState("error");
       return;
     }
 
     if (selectedFile.size > 10 * 1024 * 1024) {
-      setErrorMessage("Please upload a file smaller than 10 MB.");
+      setErrorMessage(
+        "Please upload a file smaller than 10 MB."
+      );
       setProcessingState("error");
       return;
     }
@@ -82,6 +84,7 @@ export default function ImportPage() {
       setProcessingState("uploading");
 
       const formData = new FormData();
+
       formData.append("file", file);
 
       setProcessingState("extracting");
@@ -91,21 +94,52 @@ export default function ImportPage() {
         body: formData,
       });
 
+      const contentType =
+        response.headers.get("content-type") || "";
+
+      if (!contentType.includes("application/json")) {
+        const responseText = await response.text();
+
+        console.error(
+          "Resume API returned non-JSON:",
+          responseText
+        );
+
+        throw new Error(
+          "The resume server returned an invalid response. Please check the development server terminal."
+        );
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.error || "Something went wrong while reading your resume."
+          data.error ||
+            "Something went wrong while reading your resume."
+        );
+      }
+
+      if (!data.text) {
+        throw new Error(
+          "We couldn't extract any text from this resume."
+        );
+      }
+
+      if (!data.resumeData) {
+        throw new Error(
+          "The resume was read, but profile information could not be created."
         );
       }
 
       const extractedText = data.text.trim();
 
-      const parsedResume = parseResume(extractedText);
+      setResumeData(data.resumeData as ResumeData);
 
-      setResumeData(parsedResume);
+      localStorage.setItem(
+        "idora_resume_text",
+        extractedText
+      );
 
-      localStorage.setItem("idora_resume_text", extractedText);
       localStorage.setItem(
         "idora_resume_filename",
         data.fileName || file.name
@@ -113,6 +147,8 @@ export default function ImportPage() {
 
       setProcessingState("ready");
     } catch (error) {
+      console.error("Resume upload error:", error);
+
       setProcessingState("error");
 
       setErrorMessage(
@@ -181,7 +217,9 @@ export default function ImportPage() {
         icon: Code2,
         label: "Skills",
         value: `${resumeData.skills.length} ${
-          resumeData.skills.length === 1 ? "skill" : "skills"
+          resumeData.skills.length === 1
+            ? "skill"
+            : "skills"
         } found`,
       },
       {
@@ -200,8 +238,6 @@ export default function ImportPage() {
 
   return (
     <main className="min-h-screen bg-[#09090b] text-white">
-      {/* NAVIGATION */}
-
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-8">
         <Link
           href="/studio"
@@ -224,8 +260,6 @@ export default function ImportPage() {
       </nav>
 
       <section className="mx-auto max-w-5xl px-6 pb-20 pt-12 lg:px-8">
-        {/* HERO */}
-
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -251,8 +285,6 @@ export default function ImportPage() {
           </p>
         </motion.div>
 
-        {/* UPLOAD AREA */}
-
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -271,7 +303,7 @@ export default function ImportPage() {
               <input
                 ref={inputRef}
                 type="file"
-                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept=".pdf,.docx"
                 className="hidden"
                 onChange={(event) =>
                   handleFile(event.target.files?.[0])
@@ -300,8 +332,6 @@ export default function ImportPage() {
             </label>
           ) : (
             <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.02]">
-              {/* FILE */}
-
               <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                 <div className="flex items-center gap-5">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-violet-400/15 bg-violet-500/10 text-violet-300">
@@ -339,8 +369,6 @@ export default function ImportPage() {
                 )}
               </div>
 
-              {/* ERROR */}
-
               {processingState === "error" && (
                 <div className="border-t border-red-400/10 bg-red-500/[0.04] px-6 py-5 sm:px-8">
                   <div className="flex items-start gap-3 text-sm text-red-300">
@@ -361,8 +389,6 @@ export default function ImportPage() {
                   </div>
                 </div>
               )}
-
-              {/* PROCESSING */}
 
               {isProcessing && (
                 <div className="border-t border-white/10 px-6 py-6 sm:px-8">
@@ -395,8 +421,6 @@ export default function ImportPage() {
                   </div>
                 </div>
               )}
-
-              {/* READY */}
 
               {processingState === "ready" && (
                 <div className="border-t border-white/10 px-6 py-7 sm:px-8">
@@ -445,8 +469,6 @@ export default function ImportPage() {
                 </div>
               )}
 
-              {/* ACTION */}
-
               <div className="border-t border-white/10 bg-white/[0.015] p-6 sm:p-8">
                 {processingState === "ready" ? (
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -471,7 +493,10 @@ export default function ImportPage() {
                   <button
                     type="button"
                     onClick={handleUpload}
-                    disabled={isProcessing || processingState === "error"}
+                    disabled={
+                      isProcessing ||
+                      processingState === "error"
+                    }
                     className="flex w-full items-center justify-center gap-3 rounded-full border border-violet-400/40 bg-violet-500/15 px-6 py-4 text-sm font-medium text-violet-100 transition hover:bg-violet-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isProcessing ? (
@@ -503,8 +528,6 @@ export default function ImportPage() {
           )}
         </motion.div>
 
-        {/* HOW IT WORKS */}
-
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -513,15 +536,29 @@ export default function ImportPage() {
         >
           {[
             ["01", "Upload", "Bring the story you already have."],
-            ["02", "Understand", "Extract and organize your career data."],
-            ["03", "Analyze", "Discover strengths and improvement areas."],
-            ["04", "Shape", "Refine your professional presence."],
+            [
+              "02",
+              "Understand",
+              "Extract and organize your career data.",
+            ],
+            [
+              "03",
+              "Analyze",
+              "Discover strengths and improvement areas.",
+            ],
+            [
+              "04",
+              "Shape",
+              "Refine your professional presence.",
+            ],
           ].map(([number, title, description]) => (
             <div
               key={number}
               className="rounded-2xl border border-white/5 bg-white/[0.015] p-5"
             >
-              <p className="text-xs text-violet-300">{number}</p>
+              <p className="text-xs text-violet-300">
+                {number}
+              </p>
 
               <h3 className="editorial-font mt-5 text-lg font-medium">
                 {title}

@@ -2,12 +2,24 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+
 import {
   useResumeStore,
   type Experience,
   type Project,
   type Education,
+  type Achievement,
+  type Certification,
+  type Award,
+  type Publication,
+  type Course,
+  type Volunteering,
+  type Leadership,
+  type Language,
+  type Interest,
+  type CustomSection,
 } from "@/store/resume-store";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,37 +31,114 @@ import {
   Sparkles,
   Trash2,
   UserRound,
+  Trophy,
+  Award as AwardIcon,
+  BadgeCheck,
+  BookOpen,
+  HeartHandshake,
+  Users,
+  Languages,
+  Star,
+  FileText,
 } from "lucide-react";
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-[#111116] px-4 py-3 text-sm text-white caret-violet-300 outline-none transition placeholder:text-slate-500 focus:border-violet-400/60 focus:bg-[#15151c]";
 
 export default function EditorPage() {
-  const { resumeData, setResumeData } = useResumeStore();
+  const { resumeData, setResumeData, hasHydrated } = useResumeStore();
 
   const [fullName, setFullName] = useState("");
   const [headline, setHeadline] = useState("");
   const [about, setAbout] = useState("");
+
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
+
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [education, setEducation] = useState<Education[]>([]);
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [awards, setAwards] = useState<Award[]>([]);
+  const [publications, setPublications] = useState<Publication[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [volunteering, setVolunteering] = useState<Volunteering[]>([]);
+  const [leadership, setLeadership] = useState<Leadership[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [interests, setInterests] = useState<Interest[]>([]);
+  const [customSections, setCustomSections] = useState<CustomSection[]>([]);
+
+  const [activeOptionalSections, setActiveOptionalSections] = useState<
+    string[]
+  >([]);
 
   useEffect(() => {
-    if (!resumeData) return;
+    if (!hasHydrated || !resumeData) return;
 
     setFullName(resumeData.fullName || "");
     setHeadline(resumeData.headline || "");
     setAbout(resumeData.about || "");
+
     setSkills(resumeData.skills || []);
     setExperiences(resumeData.experiences || []);
     setProjects(resumeData.projects || []);
     setEducation(resumeData.education || []);
-  }, [resumeData]);
+    setAchievements(resumeData.achievements || []);
+    setCertifications(resumeData.certifications || []);
+    setAwards(resumeData.awards || []);
+    setPublications(resumeData.publications || []);
+    setCourses(resumeData.courses || []);
+    setVolunteering(resumeData.volunteering || []);
+    setLeadership(resumeData.leadership || []);
+    setLanguages(resumeData.languages || []);
+    setInterests(resumeData.interests || []);
+    setCustomSections(resumeData.customSections || []);
+
+    const active: string[] = [];
+
+    if ((resumeData.achievements || []).length > 0) {
+      active.push("achievements");
+    }
+
+    if ((resumeData.certifications || []).length > 0) {
+      active.push("certifications");
+    }
+
+    if ((resumeData.awards || []).length > 0) {
+      active.push("awards");
+    }
+
+    if ((resumeData.publications || []).length > 0) {
+      active.push("publications");
+    }
+
+    if ((resumeData.courses || []).length > 0) {
+      active.push("courses");
+    }
+
+    if ((resumeData.volunteering || []).length > 0) {
+      active.push("volunteering");
+    }
+
+    if ((resumeData.leadership || []).length > 0) {
+      active.push("leadership");
+    }
+
+    if ((resumeData.languages || []).length > 0) {
+      active.push("languages");
+    }
+
+    if ((resumeData.interests || []).length > 0) {
+      active.push("interests");
+    }
+
+    setActiveOptionalSections(active);
+  }, [hasHydrated, resumeData]);
 
   const saveProfile = () => {
     setResumeData({
+      slug: resumeData?.slug ?? "",
       rawText: resumeData?.rawText ?? "",
       fullName,
       headline,
@@ -58,6 +147,26 @@ export default function EditorPage() {
       experiences,
       projects,
       education,
+      achievements,
+      certifications,
+      awards,
+      publications,
+      courses,
+      volunteering,
+      leadership,
+      languages,
+      interests,
+      customSections,
+    });
+  };
+
+  const toggleOptionalSection = (section: string) => {
+    setActiveOptionalSections((current) => {
+      if (current.includes(section)) {
+        return current.filter((item) => item !== section);
+      }
+
+      return [...current, section];
     });
   };
 
@@ -75,17 +184,17 @@ export default function EditorPage() {
       return;
     }
 
-    setSkills([...skills, newSkill]);
+    setSkills((current) => [...current, newSkill]);
     setSkillInput("");
   };
 
   const removeSkill = (skill: string) => {
-    setSkills(skills.filter((item) => item !== skill));
+    setSkills((current) => current.filter((item) => item !== skill));
   };
 
   const addExperience = () => {
-    setExperiences([
-      ...experiences,
+    setExperiences((current) => [
+      ...current,
       {
         id: Date.now(),
         role: "",
@@ -101,24 +210,22 @@ export default function EditorPage() {
     field: keyof Experience,
     value: string
   ) => {
-    setExperiences(
-      experiences.map((experience) =>
-        experience.id === id
-          ? { ...experience, [field]: value }
-          : experience
+    setExperiences((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
       )
     );
   };
 
   const removeExperience = (id: number) => {
-    setExperiences(
-      experiences.filter((experience) => experience.id !== id)
+    setExperiences((current) =>
+      current.filter((item) => item.id !== id)
     );
   };
 
   const addProject = () => {
-    setProjects([
-      ...projects,
+    setProjects((current) => [
+      ...current,
       {
         id: Date.now(),
         title: "",
@@ -134,22 +241,20 @@ export default function EditorPage() {
     field: keyof Project,
     value: string
   ) => {
-    setProjects(
-      projects.map((project) =>
-        project.id === id
-          ? { ...project, [field]: value }
-          : project
+    setProjects((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
       )
     );
   };
 
   const removeProject = (id: number) => {
-    setProjects(projects.filter((project) => project.id !== id));
+    setProjects((current) => current.filter((item) => item.id !== id));
   };
 
   const addEducation = () => {
-    setEducation([
-      ...education,
+    setEducation((current) => [
+      ...current,
       {
         id: Date.now(),
         institution: "",
@@ -164,15 +269,297 @@ export default function EditorPage() {
     field: keyof Education,
     value: string
   ) => {
-    setEducation(
-      education.map((item) =>
+    setEducation((current) =>
+      current.map((item) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     );
   };
 
   const removeEducation = (id: number) => {
-    setEducation(education.filter((item) => item.id !== id));
+    setEducation((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addAchievement = () => {
+    setAchievements((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        title: "",
+        description: "",
+      },
+    ]);
+  };
+
+  const updateAchievement = (
+    id: number,
+    field: keyof Achievement,
+    value: string
+  ) => {
+    setAchievements((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeAchievement = (id: number) => {
+    setAchievements((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addCertification = () => {
+    setCertifications((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        name: "",
+        issuer: "",
+        timeline: "",
+      },
+    ]);
+  };
+
+  const updateCertification = (
+    id: number,
+    field: keyof Certification,
+    value: string
+  ) => {
+    setCertifications((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeCertification = (id: number) => {
+    setCertifications((current) =>
+      current.filter((item) => item.id !== id)
+    );
+  };
+
+  const addAward = () => {
+    setAwards((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        title: "",
+        issuer: "",
+        timeline: "",
+      },
+    ]);
+  };
+
+  const updateAward = (
+    id: number,
+    field: keyof Award,
+    value: string
+  ) => {
+    setAwards((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeAward = (id: number) => {
+    setAwards((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addPublication = () => {
+    setPublications((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        title: "",
+        publisher: "",
+        description: "",
+      },
+    ]);
+  };
+
+  const updatePublication = (
+    id: number,
+    field: keyof Publication,
+    value: string
+  ) => {
+    setPublications((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removePublication = (id: number) => {
+    setPublications((current) =>
+      current.filter((item) => item.id !== id)
+    );
+  };
+
+  const addCourse = () => {
+    setCourses((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        name: "",
+        provider: "",
+        timeline: "",
+      },
+    ]);
+  };
+
+  const updateCourse = (
+    id: number,
+    field: keyof Course,
+    value: string
+  ) => {
+    setCourses((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeCourse = (id: number) => {
+    setCourses((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addVolunteering = () => {
+    setVolunteering((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        role: "",
+        organization: "",
+        timeline: "",
+        description: "",
+      },
+    ]);
+  };
+
+  const updateVolunteering = (
+    id: number,
+    field: keyof Volunteering,
+    value: string
+  ) => {
+    setVolunteering((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeVolunteering = (id: number) => {
+    setVolunteering((current) =>
+      current.filter((item) => item.id !== id)
+    );
+  };
+
+  const addLeadership = () => {
+    setLeadership((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        role: "",
+        organization: "",
+        description: "",
+      },
+    ]);
+  };
+
+  const updateLeadership = (
+    id: number,
+    field: keyof Leadership,
+    value: string
+  ) => {
+    setLeadership((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeLeadership = (id: number) => {
+    setLeadership((current) =>
+      current.filter((item) => item.id !== id)
+    );
+  };
+
+  const addLanguage = () => {
+    setLanguages((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        name: "",
+        proficiency: "",
+      },
+    ]);
+  };
+
+  const updateLanguage = (
+    id: number,
+    field: keyof Language,
+    value: string
+  ) => {
+    setLanguages((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeLanguage = (id: number) => {
+    setLanguages((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addInterest = () => {
+    setInterests((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        name: "",
+      },
+    ]);
+  };
+
+  const updateInterest = (id: number, value: string) => {
+    setInterests((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, name: value } : item
+      )
+    );
+  };
+
+  const removeInterest = (id: number) => {
+    setInterests((current) => current.filter((item) => item.id !== id));
+  };
+
+  const addCustomSection = () => {
+    setCustomSections((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        title: "",
+        content: "",
+      },
+    ]);
+  };
+
+  const updateCustomSection = (
+    id: number,
+    field: keyof CustomSection,
+    value: string
+  ) => {
+    setCustomSections((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const removeCustomSection = (id: number) => {
+    setCustomSections((current) =>
+      current.filter((item) => item.id !== id)
+    );
   };
 
   const completedSections = [
@@ -184,6 +571,16 @@ export default function EditorPage() {
   ].filter(Boolean).length;
 
   const completion = Math.round((completedSections / 5) * 100);
+
+  if (!hasHydrated) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#09090b] text-white">
+        <p className="text-sm text-slate-400">
+          Preparing your identity...
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#09090b] text-white">
@@ -255,7 +652,7 @@ export default function EditorPage() {
             </div>
 
             <p className="mt-3 text-xs text-slate-400">
-              {completedSections} of 5 identity sections started
+              {completedSections} of 5 core sections started
             </p>
           </div>
         </section>
@@ -264,25 +661,26 @@ export default function EditorPage() {
           <aside className="hidden lg:block">
             <div className="sticky top-28 space-y-2">
               {[
-  ["Profile", UserRound],
-  ["Skills", Code2],
-  ["Experience", BriefcaseBusiness],
-  ["Projects", FolderKanban],
-  ["Education", GraduationCap],
-].map(([label, Icon]) => {
-  const SectionIcon = Icon as typeof UserRound;
+                ["Profile", UserRound],
+                ["Skills", Code2],
+                ["Experience", BriefcaseBusiness],
+                ["Projects", FolderKanban],
+                ["Education", GraduationCap],
+                ["Additional", Plus],
+              ].map(([label, Icon]) => {
+                const SectionIcon = Icon as typeof UserRound;
 
-  return (
-    <a
-      key={String(label)}
-      href={`#${String(label).toLowerCase()}`}
-      className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
-    >
-      <SectionIcon size={17} />
-      {String(label)}
-    </a>
-  );
-})}
+                return (
+                  <a
+                    key={String(label)}
+                    href={`#${String(label).toLowerCase()}`}
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    <SectionIcon size={17} />
+                    {String(label)}
+                  </a>
+                );
+              })}
             </div>
           </aside>
 
@@ -366,6 +764,7 @@ export default function EditorPage() {
                       className="group flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-100 transition hover:border-red-400/40 hover:text-red-300"
                     >
                       {skill}
+
                       <span className="text-violet-300 group-hover:text-red-300">
                         ×
                       </span>
@@ -390,15 +789,13 @@ export default function EditorPage() {
                     key={experience.id}
                     className="rounded-2xl border border-white/10 bg-[#0d0d12] p-5"
                   >
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="text-xs tracking-[0.15em] text-violet-300">
-                        EXPERIENCE {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <DeleteButton
-                        onClick={() => removeExperience(experience.id)}
-                      />
-                    </div>
+                    <CardHeader
+                      title={`EXPERIENCE ${String(index + 1).padStart(
+                        2,
+                        "0"
+                      )}`}
+                      onDelete={() => removeExperience(experience.id)}
+                    />
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <SmallField
@@ -444,7 +841,10 @@ export default function EditorPage() {
                 ))}
               </div>
 
-              <AddButton label="Add experience" onClick={addExperience} />
+              <AddButton
+                label="Add experience"
+                onClick={addExperience}
+              />
             </EditorSection>
 
             <EditorSection
@@ -460,15 +860,13 @@ export default function EditorPage() {
                     key={project.id}
                     className="rounded-2xl border border-white/10 bg-[#0d0d12] p-5"
                   >
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="text-xs tracking-[0.15em] text-violet-300">
-                        PROJECT {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <DeleteButton
-                        onClick={() => removeProject(project.id)}
-                      />
-                    </div>
+                    <CardHeader
+                      title={`PROJECT ${String(index + 1).padStart(
+                        2,
+                        "0"
+                      )}`}
+                      onDelete={() => removeProject(project.id)}
+                    />
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <SmallField
@@ -490,10 +888,14 @@ export default function EditorPage() {
 
                     <SmallField
                       className="mt-4"
-                      placeholder="Technologies (React, Python, SQL...)"
+                      placeholder="Technologies"
                       value={project.technologies}
                       onChange={(value) =>
-                        updateProject(project.id, "technologies", value)
+                        updateProject(
+                          project.id,
+                          "technologies",
+                          value
+                        )
                       }
                     />
 
@@ -530,15 +932,13 @@ export default function EditorPage() {
                     key={item.id}
                     className="rounded-2xl border border-white/10 bg-[#0d0d12] p-5"
                   >
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="text-xs tracking-[0.15em] text-violet-300">
-                        EDUCATION {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <DeleteButton
-                        onClick={() => removeEducation(item.id)}
-                      />
-                    </div>
+                    <CardHeader
+                      title={`EDUCATION ${String(index + 1).padStart(
+                        2,
+                        "0"
+                      )}`}
+                      onDelete={() => removeEducation(item.id)}
+                    />
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <SmallField
@@ -575,6 +975,571 @@ export default function EditorPage() {
               </div>
 
               <AddButton label="Add education" onClick={addEducation} />
+            </EditorSection>
+
+            <EditorSection
+              id="additional"
+              icon={<Sparkles size={18} />}
+              number="06"
+              title="Additional sections"
+              description="Add only what makes your professional story stronger."
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <OptionalButton
+                  label="Achievements"
+                  icon={<Trophy size={17} />}
+                  active={activeOptionalSections.includes("achievements")}
+                  onClick={() =>
+                    toggleOptionalSection("achievements")
+                  }
+                />
+
+                <OptionalButton
+                  label="Certifications"
+                  icon={<BadgeCheck size={17} />}
+                  active={activeOptionalSections.includes(
+                    "certifications"
+                  )}
+                  onClick={() =>
+                    toggleOptionalSection("certifications")
+                  }
+                />
+
+                <OptionalButton
+                  label="Awards"
+                  icon={<AwardIcon size={17} />}
+                  active={activeOptionalSections.includes("awards")}
+                  onClick={() => toggleOptionalSection("awards")}
+                />
+
+                <OptionalButton
+                  label="Publications"
+                  icon={<FileText size={17} />}
+                  active={activeOptionalSections.includes(
+                    "publications"
+                  )}
+                  onClick={() =>
+                    toggleOptionalSection("publications")
+                  }
+                />
+
+                <OptionalButton
+                  label="Courses"
+                  icon={<BookOpen size={17} />}
+                  active={activeOptionalSections.includes("courses")}
+                  onClick={() => toggleOptionalSection("courses")}
+                />
+
+                <OptionalButton
+                  label="Volunteering"
+                  icon={<HeartHandshake size={17} />}
+                  active={activeOptionalSections.includes(
+                    "volunteering"
+                  )}
+                  onClick={() =>
+                    toggleOptionalSection("volunteering")
+                  }
+                />
+
+                <OptionalButton
+                  label="Leadership"
+                  icon={<Users size={17} />}
+                  active={activeOptionalSections.includes("leadership")}
+                  onClick={() =>
+                    toggleOptionalSection("leadership")
+                  }
+                />
+
+                <OptionalButton
+                  label="Languages"
+                  icon={<Languages size={17} />}
+                  active={activeOptionalSections.includes("languages")}
+                  onClick={() =>
+                    toggleOptionalSection("languages")
+                  }
+                />
+
+                <OptionalButton
+                  label="Interests"
+                  icon={<Star size={17} />}
+                  active={activeOptionalSections.includes("interests")}
+                  onClick={() =>
+                    toggleOptionalSection("interests")
+                  }
+                />
+              </div>
+
+              {activeOptionalSections.includes("achievements") && (
+                <OptionalBlock title="Achievements">
+                  {achievements.map((item, index) => (
+                    <SimpleCard
+                      key={item.id}
+                      title={`ACHIEVEMENT ${String(index + 1).padStart(
+                        2,
+                        "0"
+                      )}`}
+                      onDelete={() => removeAchievement(item.id)}
+                    >
+                      <SmallField
+                        placeholder="Achievement title"
+                        value={item.title}
+                        onChange={(value) =>
+                          updateAchievement(item.id, "title", value)
+                        }
+                      />
+
+                      <textarea
+                        value={item.description}
+                        onChange={(event) =>
+                          updateAchievement(
+                            item.id,
+                            "description",
+                            event.target.value
+                          )
+                        }
+                        placeholder="Describe your achievement..."
+                        rows={3}
+                        className={`${inputClass} mt-4 resize-none`}
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add achievement"
+                    onClick={addAchievement}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("certifications") && (
+                <OptionalBlock title="Certifications">
+                  {certifications.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="CERTIFICATION"
+                      onDelete={() => removeCertification(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Certification name"
+                          value={item.name}
+                          onChange={(value) =>
+                            updateCertification(item.id, "name", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Issuer"
+                          value={item.issuer}
+                          onChange={(value) =>
+                            updateCertification(item.id, "issuer", value)
+                          }
+                        />
+                      </div>
+
+                      <SmallField
+                        className="mt-4"
+                        placeholder="Timeline"
+                        value={item.timeline}
+                        onChange={(value) =>
+                          updateCertification(
+                            item.id,
+                            "timeline",
+                            value
+                          )
+                        }
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add certification"
+                    onClick={addCertification}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("awards") && (
+                <OptionalBlock title="Awards">
+                  {awards.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="AWARD"
+                      onDelete={() => removeAward(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Award title"
+                          value={item.title}
+                          onChange={(value) =>
+                            updateAward(item.id, "title", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Issuer"
+                          value={item.issuer}
+                          onChange={(value) =>
+                            updateAward(item.id, "issuer", value)
+                          }
+                        />
+                      </div>
+
+                      <SmallField
+                        className="mt-4"
+                        placeholder="Timeline"
+                        value={item.timeline}
+                        onChange={(value) =>
+                          updateAward(item.id, "timeline", value)
+                        }
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton label="Add award" onClick={addAward} />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("publications") && (
+                <OptionalBlock title="Publications">
+                  {publications.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="PUBLICATION"
+                      onDelete={() => removePublication(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Publication title"
+                          value={item.title}
+                          onChange={(value) =>
+                            updatePublication(item.id, "title", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Publisher"
+                          value={item.publisher}
+                          onChange={(value) =>
+                            updatePublication(item.id, "publisher", value)
+                          }
+                        />
+                      </div>
+
+                      <textarea
+                        value={item.description}
+                        onChange={(event) =>
+                          updatePublication(
+                            item.id,
+                            "description",
+                            event.target.value
+                          )
+                        }
+                        placeholder="Description..."
+                        rows={3}
+                        className={`${inputClass} mt-4 resize-none`}
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add publication"
+                    onClick={addPublication}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("courses") && (
+                <OptionalBlock title="Courses">
+                  {courses.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="COURSE"
+                      onDelete={() => removeCourse(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Course name"
+                          value={item.name}
+                          onChange={(value) =>
+                            updateCourse(item.id, "name", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Provider"
+                          value={item.provider}
+                          onChange={(value) =>
+                            updateCourse(item.id, "provider", value)
+                          }
+                        />
+                      </div>
+
+                      <SmallField
+                        className="mt-4"
+                        placeholder="Timeline"
+                        value={item.timeline}
+                        onChange={(value) =>
+                          updateCourse(item.id, "timeline", value)
+                        }
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton label="Add course" onClick={addCourse} />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("volunteering") && (
+                <OptionalBlock title="Volunteering">
+                  {volunteering.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="VOLUNTEERING"
+                      onDelete={() => removeVolunteering(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Role"
+                          value={item.role}
+                          onChange={(value) =>
+                            updateVolunteering(item.id, "role", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Organization"
+                          value={item.organization}
+                          onChange={(value) =>
+                            updateVolunteering(
+                              item.id,
+                              "organization",
+                              value
+                            )
+                          }
+                        />
+                      </div>
+
+                      <SmallField
+                        className="mt-4"
+                        placeholder="Timeline"
+                        value={item.timeline}
+                        onChange={(value) =>
+                          updateVolunteering(
+                            item.id,
+                            "timeline",
+                            value
+                          )
+                        }
+                      />
+
+                      <textarea
+                        value={item.description}
+                        onChange={(event) =>
+                          updateVolunteering(
+                            item.id,
+                            "description",
+                            event.target.value
+                          )
+                        }
+                        placeholder="What did you do?"
+                        rows={3}
+                        className={`${inputClass} mt-4 resize-none`}
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add volunteering"
+                    onClick={addVolunteering}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("leadership") && (
+                <OptionalBlock title="Leadership">
+                  {leadership.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="LEADERSHIP"
+                      onDelete={() => removeLeadership(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Role"
+                          value={item.role}
+                          onChange={(value) =>
+                            updateLeadership(item.id, "role", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Organization"
+                          value={item.organization}
+                          onChange={(value) =>
+                            updateLeadership(
+                              item.id,
+                              "organization",
+                              value
+                            )
+                          }
+                        />
+                      </div>
+
+                      <textarea
+                        value={item.description}
+                        onChange={(event) =>
+                          updateLeadership(
+                            item.id,
+                            "description",
+                            event.target.value
+                          )
+                        }
+                        placeholder="Describe your leadership experience..."
+                        rows={3}
+                        className={`${inputClass} mt-4 resize-none`}
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add leadership"
+                    onClick={addLeadership}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("languages") && (
+                <OptionalBlock title="Languages">
+                  {languages.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="LANGUAGE"
+                      onDelete={() => removeLanguage(item.id)}
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <SmallField
+                          placeholder="Language"
+                          value={item.name}
+                          onChange={(value) =>
+                            updateLanguage(item.id, "name", value)
+                          }
+                        />
+
+                        <SmallField
+                          placeholder="Proficiency"
+                          value={item.proficiency}
+                          onChange={(value) =>
+                            updateLanguage(
+                              item.id,
+                              "proficiency",
+                              value
+                            )
+                          }
+                        />
+                      </div>
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add language"
+                    onClick={addLanguage}
+                  />
+                </OptionalBlock>
+              )}
+
+              {activeOptionalSections.includes("interests") && (
+                <OptionalBlock title="Interests">
+                  {interests.map((item) => (
+                    <SimpleCard
+                      key={item.id}
+                      title="INTEREST"
+                      onDelete={() => removeInterest(item.id)}
+                    >
+                      <SmallField
+                        placeholder="Interest or hobby"
+                        value={item.name}
+                        onChange={(value) =>
+                          updateInterest(item.id, value)
+                        }
+                      />
+                    </SimpleCard>
+                  ))}
+
+                  <AddButton
+                    label="Add interest"
+                    onClick={addInterest}
+                  />
+                </OptionalBlock>
+              )}
+
+              <div className="mt-8 border-t border-white/10 pt-8">
+                <div className="mb-5">
+                  <p className="text-xs tracking-[0.15em] text-violet-300">
+                    MAKE IT YOUR OWN
+                  </p>
+
+                  <h3 className="editorial-font mt-3 text-2xl text-white">
+                    Create your own section
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-400">
+                    Add anything that does not fit into a standard resume
+                    section.
+                  </p>
+                </div>
+
+                {customSections.map((section, index) => (
+                  <div
+                    key={section.id}
+                    className="mb-5 rounded-2xl border border-violet-400/20 bg-violet-500/[0.04] p-5"
+                  >
+                    <CardHeader
+                      title={`CUSTOM SECTION ${String(
+                        index + 1
+                      ).padStart(2, "0")}`}
+                      onDelete={() =>
+                        removeCustomSection(section.id)
+                      }
+                    />
+
+                    <SmallField
+                      placeholder="Section title"
+                      value={section.title}
+                      onChange={(value) =>
+                        updateCustomSection(
+                          section.id,
+                          "title",
+                          value
+                        )
+                      }
+                    />
+
+                    <textarea
+                      value={section.content}
+                      onChange={(event) =>
+                        updateCustomSection(
+                          section.id,
+                          "content",
+                          event.target.value
+                        )
+                      }
+                      placeholder="Write anything you want to include in your professional profile..."
+                      rows={5}
+                      className={`${inputClass} mt-4 resize-none`}
+                    />
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={addCustomSection}
+                  className="flex items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-5 py-3 text-sm font-medium text-violet-200 transition hover:bg-violet-500/20"
+                >
+                  <Plus size={17} />
+                  Create custom section
+                </button>
+              </div>
             </EditorSection>
 
             <section className="rounded-[2rem] border border-violet-400/30 bg-[#15111f] p-8 sm:p-10">
@@ -648,12 +1613,103 @@ function EditorSection({
             </h2>
           </div>
 
-          <p className="mt-2 text-sm text-slate-400">{description}</p>
+          <p className="mt-2 text-sm text-slate-400">
+            {description}
+          </p>
         </div>
       </div>
 
       <div className="pt-7">{children}</div>
     </section>
+  );
+}
+
+function OptionalBlock({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mt-8 border-t border-white/10 pt-8">
+      <h3 className="editorial-font mb-5 text-2xl text-white">
+        {title}
+      </h3>
+
+      <div className="space-y-5">{children}</div>
+    </div>
+  );
+}
+
+function SimpleCard({
+  title,
+  children,
+  onDelete,
+}: {
+  title: string;
+  children: ReactNode;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#111116] p-5">
+      <CardHeader title={title} onDelete={onDelete} />
+      {children}
+    </div>
+  );
+}
+
+function CardHeader({
+  title,
+  onDelete,
+}: {
+  title: string;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="mb-5 flex items-center justify-between">
+      <span className="text-xs tracking-[0.15em] text-violet-300">
+        {title}
+      </span>
+
+      <DeleteButton onClick={onDelete} />
+    </div>
+  );
+}
+
+function OptionalButton({
+  label,
+  icon,
+  active,
+  onClick,
+}: {
+  label: string;
+  icon: ReactNode;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center justify-between rounded-xl border px-4 py-4 text-left text-sm transition ${
+        active
+          ? "border-violet-400/50 bg-violet-500/10 text-violet-200"
+          : "border-white/10 bg-[#111116] text-slate-300 hover:border-white/20 hover:text-white"
+      }`}
+    >
+      <span className="flex items-center gap-3">
+        {icon}
+        {label}
+      </span>
+
+      <Plus
+        size={17}
+        className={`transition ${
+          active ? "rotate-45 text-violet-300" : ""
+        }`}
+      />
+    </button>
   );
 }
 
